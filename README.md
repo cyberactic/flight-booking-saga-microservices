@@ -1,6 +1,6 @@
 # Flight Booking Microservices Platform (Saga Orchestration)
 
-[![Microservices CI/CD Pipeline](https://github.com/<your-username>/saga-orchestration/actions/workflows/ci.yml/badge.svg)](https://github.com/<your-username>/saga-orchestration/actions/workflows/ci.yml)
+[![Microservices CI/CD Pipeline](https://github.com/cyberactic/flight-booking-saga-microservices/actions/workflows/ci.yml/badge.svg)](https://github.com/<your-username>/saga-orchestration/actions/workflows/ci.yml)
 
 An event-driven flight reservation system built with **Java 25**, **Spring Boot 4.2.0**, **Spring Cloud** (Eureka, Config Server, API Gateway), **Apache Kafka 4.x (KRaft Mode)**, **MySQL 8**, **Redis** distributed caching, and **Prometheus + Grafana** observability—with automated **GitHub Actions CI/CD** and **Docker Compose** orchestration.
 
@@ -93,24 +93,18 @@ An event-driven flight reservation system built with **Java 25**, **Spring Boot 
 ## Kafka Saga Orchestration Flows
 
 ### 1. Forward Flow (Happy Path)
-1. **Create Booking (`PENDING`):** Client sends `POST /orchestrator/bookings` $
-ightarrow$ `booking-orchestrator` generates a `bookingId` and publishes `BookingCreatedEvent(status="PENDING")` and `SeatReservedEvent(reserved=true)`.
+1. **Create Booking (`PENDING`):** Client sends `POST /orchestrator/bookings` $\rightarrow$ `booking-orchestrator` generates a `bookingId` and publishes `BookingCreatedEvent(status="PENDING")` and `SeatReservedEvent(reserved=true)`.
 2. **Lock Seats (`LOCKED`):** `seat-inventory-service` verifies all requested seats are `AVAILABLE`, marks them `LOCKED`, evicts `flightSeats::{flightId}` in Redis, and publishes confirmation.
 3. **Process Payment (`COMPLETED`):** `booking-orchestrator` triggers `payment-service`. When `amount <= 2000`, `payment-service` saves `COMPLETED` and publishes `BookingPaymentEvent(paymentCompleted=true)`.
 4. **Finalize (`CONFIRMED` & `RESERVED`):** `booking-orchestrator` sends confirmation commands:
-   * `booking-service` updates booking status `PENDING` $
-ightarrow$ `CONFIRMED` and increments `bookings.confirmed`.
-   * `seat-inventory-service` promotes seats `LOCKED` $
-ightarrow$ `RESERVED`.
+   * `booking-service` updates booking status `PENDING` $\rightarrow$ `CONFIRMED` and increments `bookings.confirmed`.
+   * `seat-inventory-service` promotes seats `LOCKED` $\rightarrow$ `RESERVED`.
 
 ### 2. Compensation Flow (Failure, Timeout, or Cancellation)
 * **Payment Declined (`amount > 2000`) or 10-Minute Timeout:**
-  `Seat Service Release (AVAILABLE)` $
-ightarrow$ `Booking Service (FAILED)`
+  `Seat Service Release (AVAILABLE)` $\rightarrow$ `Booking Service (FAILED)`
 * **Confirmed Booking Cancellation:**
-  `Payment Refund (REFUNDED)` $
-ightarrow$ `Seat Service Release (AVAILABLE)` $
-ightarrow$ `Booking Service (CANCELLED)`
+  `Payment Refund (REFUNDED)` $\rightarrow$ `Seat Service Release (AVAILABLE)` $\rightarrow$ `Booking Service (CANCELLED)`
 * **Seat Change & Flight Reschedule:**
   Locks newly requested seats first without releasing original seats until fare-difference payment (if any) completes.
 
@@ -213,6 +207,7 @@ docker compose ps
 ```
 
 ### Infrastructure & Service Endpoints
+* **Complete Service URL & Credential Sheet:** See [`service-links.txt`](./service-links.txt) for all local and Docker endpoints.
 * **Eureka Dashboard:** `http://localhost:8761`
 * **API Gateway:** `http://localhost:8080`
 * **Booking Orchestrator (Swagger UI):** `http://localhost:8181/swagger-ui/index.html`
@@ -293,8 +288,7 @@ Book two available seats (`12A`, `12B`) on `FLIGHT_101` with an amount under the
 ```
 * **Expected Results:**
   1. Orchestrator returns a `reservationId` (e.g., `"8f3a1c2d"`).
-  2. **Booking Service (`GET /bookings/8f3a1c2d`):** Status transitions `PENDING` $
-ightarrow$ `CONFIRMED` (`bookings_confirmed_total` increments).
+  2. **Booking Service (`GET /bookings/8f3a1c2d`):** Status transitions `PENDING` $\rightarrow$ `CONFIRMED` (`bookings_confirmed_total` increments).
   3. **Seat Inventory (`seat_inventory`):** `12A` and `12B` lock (`LOCKED`) and promote to `RESERVED` (`currentBookingId = '8f3a1c2d'`); Redis cache `flightSeats::FLIGHT_101` refreshes.
   4. **Payments (`payments`):** Record saved with `status = 'COMPLETED'` and a generated `transactionId`.
 
@@ -313,8 +307,7 @@ Attempt to book seat `12C` on `FLIGHT_101`, which is already `LOCKED`:
 * **Expected Results:**
   1. `seat-inventory-service` rejects the lock (`reserved = false`).
   2. `payment-service` is never invoked (no row added to `payments`).
-  3. **Booking Service (`GET /bookings/{reservationId}`):** Status updates `PENDING` $
-ightarrow$ `FAILED` (`bookings_failed_total` increments).
+  3. **Booking Service (`GET /bookings/{reservationId}`):** Status updates `PENDING` $\rightarrow$ `FAILED` (`bookings_failed_total` increments).
 
 ### Test Case 3: Payment Declined Compensation (Step 2 Rollback)
 Book an available seat (`18A`) on `FLIGHT_303` with `amount > 2000` to trigger a simulated card decline:
@@ -348,11 +341,9 @@ Cancel the confirmed booking created in Test Case 1 using its `reservationId`:
 }
 ```
 * **Expected Sequential Compensation:**
-  1. **Payments (`payments`):** Original payment updates `COMPLETED` $
-ightarrow$ `REFUNDED`.
+  1. **Payments (`payments`):** Original payment updates `COMPLETED` $\rightarrow$ `REFUNDED`.
   2. **Seat Inventory (`seat_inventory`):** Seats `12A` and `12B` release back to `AVAILABLE` (`currentBookingId = NULL`).
-  3. **Booking Service (`GET /bookings/8f3a1c2d`):** Status updates `CONFIRMED` $
-ightarrow$ `CANCELLED` (`bookings_cancelled_total` increments).
+  3. **Booking Service (`GET /bookings/8f3a1c2d`):** Status updates `CONFIRMED` $\rightarrow$ `CANCELLED` (`bookings_cancelled_total` increments).
 
 ---
 
@@ -361,8 +352,9 @@ ightarrow$ `CANCELLED` (`bookings_cancelled_total` increments).
 JUnit 5 + Mockito + Micrometer `SimpleMeterRegistry` unit tests are included across all core services (`BookingServiceTest`, `SeatInventoryServiceTest`, `PaymentServiceTest`, and `FlightBookingOrchestratorTest`):
 
 ```powershell
-mvn test -f booking-service/pom.xml
-mvn test -f seat-inventory-service/pom.xml
-mvn test -f payment-service/pom.xml
-mvn test -f booking-orchestrator/pom.xml
+mvn test -f booking-service/pom.xml -Dspring.cloud.config.enabled=false -Deureka.client.enabled=false
+mvn test -f seat-inventory-service/pom.xml -Dspring.cloud.config.enabled=false -Deureka.client.enabled=false
+mvn test -f payment-service/pom.xml -Dspring.cloud.config.enabled=false -Deureka.client.enabled=false
+mvn test -f booking-orchestrator/pom.xml -Dspring.cloud.config.enabled=false -Deureka.client.enabled=false
+
 ```

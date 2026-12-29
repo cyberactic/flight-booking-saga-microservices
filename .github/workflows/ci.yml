@@ -13,10 +13,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up JDK 25
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '25'
           distribution: 'temurin'
@@ -29,7 +29,11 @@ jobs:
         run: |
           for module in discovery-server config-server api-gateway booking-orchestrator booking-service seat-inventory-service payment-service; do
             echo "=== Testing & Packaging $module ==="
-            mvn clean verify -f "$module/pom.xml"
+            mvn clean verify -f "$module/pom.xml" \
+              -Dspring.cloud.config.enabled=false \
+              -Dspring.cloud.config.fail-fast=false \
+              -Deureka.client.enabled=false \
+              -Dspring.autoconfigure.exclude=org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration,org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
           done
 
       - name: Upload built JAR artifacts
@@ -46,7 +50,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Download built JAR artifacts
         uses: actions/download-artifact@v4
