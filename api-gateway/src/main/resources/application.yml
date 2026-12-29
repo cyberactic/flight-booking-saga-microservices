@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    compatibility-verifier:
+      enabled: false
+  config:
+    import: "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"

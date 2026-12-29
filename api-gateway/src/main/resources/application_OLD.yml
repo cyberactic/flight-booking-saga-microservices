@@ -1,0 +1,37 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    compatibility-verifier:
+      enabled: false
+    loadbalancer:
+      cache:
+        enabled: false
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: booking-orchestrator
+              uri: lb://booking-orchestrator
+              predicates:
+                - Path=/orchestrator/**
+            - id: booking-service
+              uri: lb://booking-service
+              predicates:
+                - Path=/bookings/**
+            - id: seat-inventory-service
+              uri: lb://seat-inventory-service
+              predicates:
+                - Path=/flights/**
+            - id: payment-service
+              uri: lb://payment-service
+              predicates:
+                - Path=/payments/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

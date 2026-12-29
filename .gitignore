@@ -1,0 +1,9 @@
+target/
+*/target/
+*.jar
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

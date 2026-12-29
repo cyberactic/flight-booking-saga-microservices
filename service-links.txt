@@ -1,0 +1,83 @@
+================================================================================
+FLIGHT BOOKING SAGA MICROSERVICES — SERVICE ENDPOINTS & INFRASTRUCTURE LINKS
+================================================================================
+
+1. CORE PLATFORM & GATEWAY
+--------------------------------------------------------------------------------
+- API Gateway (Main Entry Point) : http://localhost:8080
+- Eureka Discovery Dashboard     : http://localhost:8761
+- Spring Cloud Config Server     : http://localhost:8888
+  - Default Profile Config       : http://localhost:8888/application/default
+  - Docker Profile Config        : http://localhost:8888/application/docker
+
+2. MICROSERVICES & SWAGGER UI / OPENAPI DOCS
+--------------------------------------------------------------------------------
+- Booking Orchestrator (Port 8181)
+  - Base URL                     : http://localhost:8181
+  - Swagger UI                   : http://localhost:8181/swagger-ui/index.html
+  - OpenAPI JSON                 : http://localhost:8181/v3/api-docs
+  - Actuator Health              : http://localhost:8181/actuator/health
+  - Prometheus Metrics           : http://localhost:8181/actuator/prometheus
+
+- Booking Service (Port 9191)
+  - Base URL                     : http://localhost:9191
+  - Swagger UI                   : http://localhost:9191/swagger-ui/index.html
+  - OpenAPI JSON                 : http://localhost:9191/v3/api-docs
+  - Actuator Health              : http://localhost:9191/actuator/health
+  - Prometheus Metrics           : http://localhost:9191/actuator/prometheus
+
+- Seat Inventory Service (Port 9292)
+  - Base URL                     : http://localhost:9292
+  - Swagger UI                   : http://localhost:9292/swagger-ui/index.html
+  - OpenAPI JSON                 : http://localhost:9292/v3/api-docs
+  - Actuator Health              : http://localhost:9292/actuator/health
+  - Prometheus Metrics           : http://localhost:9292/actuator/prometheus
+
+- Payment Service (Port 9393)
+  - Base URL                     : http://localhost:9393
+  - Swagger UI                   : http://localhost:9393/swagger-ui/index.html
+  - OpenAPI JSON                 : http://localhost:9393/v3/api-docs
+  - Actuator Health              : http://localhost:9393/actuator/health
+  - Prometheus Metrics           : http://localhost:9393/actuator/prometheus
+
+- API Gateway Actuator (Port 8080)
+  - Actuator Health              : http://localhost:8080/actuator/health
+  - Prometheus Metrics           : http://localhost:8080/actuator/prometheus
+
+3. OBSERVABILITY & MONITORING
+--------------------------------------------------------------------------------
+- Prometheus UI                  : http://localhost:9090
+  - Scrape Targets Status        : http://localhost:9090/targets
+  - PromQL Graph Explorer        : http://localhost:9090/graph
+- Grafana UI                     : http://localhost:3000
+  - Credentials                  : admin / admin
+  - Dashboards List              : http://localhost:3000/dashboards
+  - Data Sources                 : http://localhost:3000/connections/datasources
+
+4. INFRASTRUCTURE (DATABASES, MESSAGE BROKER & CACHE)
+--------------------------------------------------------------------------------
+- MySQL 8.2 Database
+  - Host Connection (Docker)     : localhost:3307 (Internal Container: mysql:3306)
+  - Host Connection (Local)      : localhost:3306
+  - Database Name                : cyberactic
+  - Credentials                  : root / rootpassword
+  - JDBC URL (Host)              : jdbc:mysql://localhost:3307/cyberactic
+
+- Apache Kafka Broker (KRaft Mode)
+  - Bootstrap Server (Host)      : localhost:9092
+  - Bootstrap Server (Docker)    : kafka:9092
+  - Topics                       : booking-events, seat-events, payment-events
+
+- Redis Cache (redis:7-alpine)
+  - Host Connection              : localhost:6379 (Internal Container: redis:6379)
+  - Cache Names                  : flightSeats, bookings
+  - Quick CLI Check              : docker exec -it redis-cache redis-cli KEYS "*"
+
+5. QUICK API ENDPOINTS (VIA API GATEWAY :8080)
+--------------------------------------------------------------------------------
+- Auth / Login (Get JWT)         : POST http://localhost:8080/auth/login
+- Create Booking (Saga Start)    : POST http://localhost:8080/orchestrator/bookings
+- Cancel & Refund Booking        : POST http://localhost:8080/orchestrator/bookings/cancel
+- Get Booking by Code            : GET  http://localhost:8080/bookings/{bookingCode}
+- Get Flight Seat Map            : GET  http://localhost:8080/flights/{flightId}/seats
+================================================================================
