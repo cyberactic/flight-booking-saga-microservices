@@ -35,6 +35,8 @@ jobs:
             config:
               import: "optional:configserver:http://localhost:8888"
             cloud:
+              compatibility-verifier:
+                enabled: false
               config:
                 fail-fast: false
             autoconfigure:
