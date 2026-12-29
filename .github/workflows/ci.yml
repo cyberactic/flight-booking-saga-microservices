@@ -36,6 +36,8 @@ jobs:
               active: native
             config:
               import: "optional:configserver:http://localhost:8888"
+            jpa:
+              defer-datasource-initialization: true
             cloud:
               compatibility-verifier:
                 enabled: false
