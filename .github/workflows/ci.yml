@@ -32,6 +32,8 @@ jobs:
             mkdir -p "$module/src/test/resources"
             cat << 'EOF' > "$module/src/test/resources/application.yml"
           spring:
+            profiles:
+              active: native
             config:
               import: "optional:configserver:http://localhost:8888"
             cloud:
