@@ -26,15 +26,16 @@ jobs:
         run: mvn clean install -DskipTests -f booking-commons/pom.xml
 
       - name: Run unit tests and package microservices
+        env:
+          SPRING_CONFIG_IMPORT: "optional:configserver:http://localhost:8888"
+          SPRING_CLOUD_CONFIG_FAIL_FAST: "false"
+          EUREKA_CLIENT_REGISTER_WITH_EUREKA: "false"
+          EUREKA_CLIENT_FETCH_REGISTRY: "false"
+          SPRING_AUTOCONFIGURE_EXCLUDE: "org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration,org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration"
         run: |
           for module in discovery-server config-server api-gateway booking-orchestrator booking-service seat-inventory-service payment-service; do
             echo "=== Testing & Packaging $module ==="
-            mvn clean verify -f "$module/pom.xml" \
-              -Dspring.config.import= \
-              -Dspring.cloud.config.fail-fast=false \
-              -Deureka.client.register-with-eureka=false \
-              -Deureka.client.fetch-registry=false \
-              -Dspring.autoconfigure.exclude=org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration,org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+            mvn clean verify -f "$module/pom.xml"
           done
 
       - name: Upload built JAR artifacts
