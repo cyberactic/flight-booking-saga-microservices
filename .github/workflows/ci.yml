@@ -32,7 +32,8 @@ jobs:
             mvn clean verify -f "$module/pom.xml" \
               -Dspring.cloud.config.enabled=false \
               -Dspring.cloud.config.fail-fast=false \
-              -Deureka.client.enabled=false \
+              -Deureka.client.register-with-eureka=false \
+              -Deureka.client.fetch-registry=false \
               -Dspring.autoconfigure.exclude=org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration,org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration,org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
           done
 
