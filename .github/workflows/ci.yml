@@ -30,7 +30,7 @@ jobs:
           for module in discovery-server config-server api-gateway booking-orchestrator booking-service seat-inventory-service payment-service; do
             echo "=== Testing & Packaging $module ==="
             mvn clean verify -f "$module/pom.xml" \
-              -Dspring.cloud.config.enabled=false \
+              -Dspring.config.import= \
               -Dspring.cloud.config.fail-fast=false \
               -Deureka.client.register-with-eureka=false \
               -Deureka.client.fetch-registry=false \
